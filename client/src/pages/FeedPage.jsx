@@ -46,6 +46,14 @@ export default function FeedPage() {
     }).catch(() => {}).finally(() => setResumeLoading(false));
   }, [token]);
 
+  // Listen for roadmap changes in local storage
+  const [localStoreFlag, setLocalStoreFlag] = useState(0);
+  useEffect(() => {
+    const handleStorage = () => setLocalStoreFlag(f => f + 1);
+    window.addEventListener("storage", handleStorage);
+    return () => window.removeEventListener("storage", handleStorage);
+  }, []);
+
   useEffect(() => {
     const fetchFeed = async () => {
       try {
@@ -104,8 +112,18 @@ export default function FeedPage() {
   const filledCount = profileFields.filter(f => f.value).length;
   const profilePct = Math.round((filledCount / profileFields.length) * 100);
 
-  const roadmapTotal = roadmapData?.roadmap?.length || 0;
-  const roadmapDone = roadmapData?.completedSteps?.length || 0;
+  const localRoadmap = JSON.parse(localStorage.getItem("roadmap"));
+  const localProgress = JSON.parse(localStorage.getItem("progress") || "{}");
+  const localCompletedSteps = Object.keys(localProgress).filter(k => localProgress[k]);
+  
+  const displayRoadmap = localRoadmap || roadmapData?.roadmap || [];
+  const completedSteps = localCompletedSteps.length > 0 ? localCompletedSteps : (roadmapData?.completedSteps || []);
+
+  const roadmapTotal = displayRoadmap.length;
+  const roadmapDone = displayRoadmap.filter((step, i) => {
+      const title = typeof step === "string" ? step : step?.title || step?.month || `Step ${i + 1}`;
+      return completedSteps.includes(title);
+  }).length;
   const roadmapPct = roadmapTotal > 0 ? Math.round((roadmapDone / roadmapTotal) * 100) : 0;
 
   const userName = profileData?.data?.name?.split(" ")[0] || "Trailblazer";
@@ -334,9 +352,9 @@ export default function FeedPage() {
                         <span className="absolute inset-0 flex items-center justify-center text-sm font-black text-amber-400">{roadmapPct}%</span>
                       </div>
                       <div>
-                        <p className="text-white font-black text-base leading-none truncate max-w-[160px]">{roadmapData.targetRole || "Career Path"}</p>
+                        <p className="text-white font-black text-base leading-none truncate max-w-[160px]">{localStorage.getItem("targetRole") || targetRole || "Career Path"}</p>
                         <p className="text-white/30 text-xs mt-1">{roadmapDone}/{roadmapTotal} steps completed</p>
-                        {roadmapData.duration && <p className="text-white/20 text-xs">{roadmapData.duration}</p>}
+                        {(roadmapData?.duration || localStorage.getItem("duration")) && <p className="text-white/20 text-xs">{roadmapData?.duration || localStorage.getItem("duration")}</p>}
                       </div>
                     </>
                   );
@@ -346,9 +364,9 @@ export default function FeedPage() {
               <div className="flex-1 min-w-0">
                 <p className="text-[10px] font-bold text-white/30 uppercase tracking-widest mb-3">Roadmap Steps</p>
                 <div className="space-y-2">
-                  {(roadmapData.roadmap || []).slice(0, 4).map((step, i) => {
+                  {displayRoadmap.slice(0, 4).map((step, i) => {
                     const title = typeof step === "string" ? step : step?.title || step?.month || `Step ${i + 1}`;
-                    const done = roadmapData.completedSteps?.includes(title);
+                    const done = completedSteps.includes(title);
                     return (
                       <div key={i} className="flex items-center gap-3">
                         <div className={`w-4 h-4 rounded-full flex-shrink-0 flex items-center justify-center ${
@@ -360,8 +378,8 @@ export default function FeedPage() {
                       </div>
                     );
                   })}
-                  {(roadmapData.roadmap?.length || 0) > 4 && (
-                    <p className="text-white/20 text-xs pl-7">+{roadmapData.roadmap.length - 4} more steps</p>
+                  {displayRoadmap.length > 4 && (
+                    <p className="text-white/20 text-xs pl-7">+{displayRoadmap.length - 4} more steps</p>
                   )}
                 </div>
               </div>
