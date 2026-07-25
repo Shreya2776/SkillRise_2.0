@@ -48,6 +48,13 @@
   box-shadow: 0 0 12px rgba(139, 92, 246, 0.6);
 }
 /* 🔥 CUSTOM SCROLLBAR */
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+.scrollbar-hide {
+  -ms-overflow-style: none;  /* IE and Edge */
+  scrollbar-width: none;  /* Firefox */
+}
 .custom-scroll::-webkit-scrollbar {
   width: 6px;
 }
