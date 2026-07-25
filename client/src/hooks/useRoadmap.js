@@ -30,6 +30,7 @@ export const useRoadmap = () => {
       setLoading(true);
       setError(null);
       setRoadmap(null);
+      localStorage.removeItem("progress");
       
       console.log("🚀 Starting roadmap generation...");
       const res = await generateRoadmap(data);
@@ -172,9 +173,17 @@ export const useRoadmap = () => {
     }
 
     try {
+      const localProgress = JSON.parse(localStorage.getItem("progress") || "{}");
+      const completedSteps = Object.keys(localProgress).filter(k => localProgress[k]);
+      const targetRole = localStorage.getItem("targetRole") || lastPayload?.targetRole || "";
+      const duration = localStorage.getItem("duration") || lastPayload?.duration || "";
+
       const payload = {
         ...(lastPayload || { type: "generate", metadata: { generatedAt: new Date().toISOString(), source: "generate" } }),
         roadmap,
+        completedSteps,
+        targetRole,
+        duration
       };
 
       const result = await saveRoadmapRecord(payload);

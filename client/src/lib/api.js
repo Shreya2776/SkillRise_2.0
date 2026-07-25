@@ -9,6 +9,5 @@ export const BASE_API = raw.replace(/\/api\/.*$/, "/api");
 export const CHATBOT_API =
   import.meta.env.VITE_CHATBOT_API_URL || "http://localhost:5002/api/chatbot/message";
 
-// Resume analyzer microservice (port 5001 locally)
-export const ANALYZER_API =
-  import.meta.env.VITE_ANALYZER_API_URL || "http://localhost:5001/api/analyzer";
+// Resume analyzer microservice now mounted on main backend
+export const ANALYZER_API = `${BASE_API.replace('/auth', '')}/analyzer`;

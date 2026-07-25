@@ -115,6 +115,7 @@ import programRoutes from "./routes/program.routes.js";
 import opportunityRoutes from "./routes/opportunity.routes.js";
 import persistenceRoutes from "./routes/persistenceRoutes.js";
 import notificationRoutes from "./routes/notificationRoutes.js";
+import analyzerRoutes from "./routes/analyzerRoutes.js";
 
 const app = express();
 const httpServer = createServer(app);
@@ -196,6 +197,7 @@ app.use("/api/opportunities", opportunityRoutes);
 app.use("/api/opportunity", opportunityRoutes);
 app.use("/api/persistence", persistenceRoutes);
 app.use("/api/notifications", notificationRoutes);
+app.use("/api/analyzer", analyzerRoutes);
 
 // Test route
 app.get("/", (req, res) => {

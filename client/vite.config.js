@@ -31,13 +31,13 @@ export default defineConfig({
     host: "0.0.0.0",
     port: 5173,
     proxy: {
-      "/api": {
-        target: "http://localhost:8000",
+      "/api/analyzer": {
+        target: "http://localhost:5001",
         changeOrigin: true,
         secure: false,
       },
-      "/api/analyzer": {
-        target: "http://localhost:5001",
+      "/api": {
+        target: "http://localhost:8000",
         changeOrigin: true,
         secure: false,
       },

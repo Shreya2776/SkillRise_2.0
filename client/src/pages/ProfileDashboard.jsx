@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
+import { BASE_API } from "../lib/api.js";
 
 export default function ProfileDashboard() {
   const [user, setUser] = useState(null);
@@ -12,7 +13,7 @@ export default function ProfileDashboard() {
         const token = localStorage.getItem("token");
 
         const res = await axios.get(
-          import.meta.env.VITE_API_URL ? import.meta.env.VITE_API_URL.replace("/auth", "/profile/me") : "http://localhost:8000/api/profile/me",
+          `${BASE_API}/profile/me`,
           {
             headers: {
               Authorization: `Bearer ${token}`,

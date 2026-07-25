@@ -9,8 +9,7 @@ import {
 } from "lucide-react";
 import BlogCard from "../ngo/components/BlogCard";
 import OpportunityCard from "../components/OpportunityCard";
-
-const BASE_API = (import.meta.env.VITE_API_URL || "http://localhost:8000/api/auth").replace(/\/api\/.*$/, "/api");
+import { BASE_API } from "../lib/api.js";
 
 const glassStyle = {
   background: "rgba(25, 27, 35, 0.6)",
@@ -46,6 +45,14 @@ export default function FeedPage() {
       if (profileRes.status === "fulfilled") setProfileData(profileRes.value.data?.profile || null);
     }).catch(() => {}).finally(() => setResumeLoading(false));
   }, [token]);
+
+  // Listen for roadmap changes in local storage
+  const [localStoreFlag, setLocalStoreFlag] = useState(0);
+  useEffect(() => {
+    const handleStorage = () => setLocalStoreFlag(f => f + 1);
+    window.addEventListener("storage", handleStorage);
+    return () => window.removeEventListener("storage", handleStorage);
+  }, []);
 
   useEffect(() => {
     const fetchFeed = async () => {
@@ -105,11 +112,21 @@ export default function FeedPage() {
   const filledCount = profileFields.filter(f => f.value).length;
   const profilePct = Math.round((filledCount / profileFields.length) * 100);
 
-  const roadmapTotal = roadmapData?.roadmap?.length || 0;
-  const roadmapDone = roadmapData?.completedSteps?.length || 0;
+  const localRoadmap = JSON.parse(localStorage.getItem("roadmap"));
+  const localProgress = JSON.parse(localStorage.getItem("progress") || "{}");
+  const localCompletedSteps = Object.keys(localProgress).filter(k => localProgress[k]);
+  
+  const displayRoadmap = localRoadmap || roadmapData?.roadmap || [];
+  const completedSteps = localCompletedSteps.length > 0 ? localCompletedSteps : (roadmapData?.completedSteps || []);
+
+  const roadmapTotal = displayRoadmap.length;
+  const roadmapDone = displayRoadmap.filter((step, i) => {
+      const title = typeof step === "string" ? step : step?.title || step?.month || `Step ${i + 1}`;
+      return completedSteps.includes(title);
+  }).length;
   const roadmapPct = roadmapTotal > 0 ? Math.round((roadmapDone / roadmapTotal) * 100) : 0;
 
-  const userName = profileData?.data?.name?.split(" ")[0] || "there";
+  const userName = profileData?.data?.name?.split(" ")[0] || "Trailblazer";
   const targetRole = roadmapData?.targetRole || resumeAnalysis?.jobTitle || profileData?.data?.role || profileData?.data?.goal || "your goal";
 
   const skillGaps = [
@@ -150,7 +167,7 @@ export default function FeedPage() {
 
         <div className="max-w-3xl relative z-10">
           <h1 className="text-4xl md:text-5xl font-black tracking-tight mb-4 text-white leading-tight">
-            Good morning, {userName}.
+            Welcome back, {userName}.
           </h1>
           <p className="text-lg text-white/50 mb-8 leading-relaxed font-medium">
             {roadmapPct > 0
@@ -175,6 +192,212 @@ export default function FeedPage() {
             </button>
           </div>
         </div>
+      </motion.section>
+
+      {/* ── Resume-Driven Match Cards ── */}
+      <motion.section
+        initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }}
+        className="mb-16"
+      >
+        <div className="flex justify-between items-end mb-8">
+          <div>
+            <h2 className="text-3xl font-black tracking-tight mb-1">Based on your Resume</h2>
+            <p className="text-white/40 text-sm font-medium">
+              {resumeAnalysis ? "Optimized matches extracted from your latest profile upload." : "Upload a resume to get personalized matches."}
+            </p>
+          </div>
+          <button onClick={() => navigate("/resume-analyzer")} className="text-cyan-400 text-sm font-bold flex items-center gap-2 hover:underline">
+            {resumeAnalysis ? "Re-analyze" : "Analyze Resume"} <ArrowRight size={16} />
+          </button>
+        </div>
+
+        {resumeLoading ? (
+          <div className="flex gap-6 overflow-x-auto pb-4">
+            {[1, 2, 3].map(i => <div key={i} className="min-w-[320px] h-72 rounded-2xl bg-white/[0.03] border border-white/[0.06] animate-pulse flex-shrink-0" />)}
+          </div>
+        ) : resumeAnalysis ? (
+          <div className="flex gap-6 overflow-x-auto pb-4 -mx-4 px-4 scrollbar-hide">
+            {(resumeAnalysis.skills || []).slice(0, 3).map((skill, i) => {
+              const theme = [
+                { grad: "from-blue-900/40 to-indigo-900/40", text: "text-blue-400", bg: "bg-blue-500/10 border-blue-500/20", icon: "text-blue-400/30", badge: "bg-blue-400/90", glow: "shadow-[0_0_15px_rgba(59,130,246,0.15)]", hover: "group-hover:from-blue-200 group-hover:to-cyan-200", linkHover: "group-hover:text-cyan-300", borderHover: "hover:border-blue-400/50" },
+                { grad: "from-emerald-900/40 to-teal-900/40", text: "text-emerald-400", bg: "bg-emerald-500/10 border-emerald-500/20", icon: "text-emerald-400/30", badge: "bg-emerald-400/90", glow: "shadow-[0_0_15px_rgba(16,185,129,0.15)]", hover: "group-hover:from-emerald-200 group-hover:to-teal-200", linkHover: "group-hover:text-teal-300", borderHover: "hover:border-emerald-400/50" },
+                { grad: "from-violet-900/40 to-fuchsia-900/40", text: "text-violet-400", bg: "bg-violet-500/10 border-violet-500/20", icon: "text-violet-400/30", badge: "bg-violet-400/90", glow: "shadow-[0_0_15px_rgba(139,92,246,0.15)]", hover: "group-hover:from-violet-200 group-hover:to-fuchsia-200", linkHover: "group-hover:text-fuchsia-300", borderHover: "hover:border-violet-400/50" },
+              ][i % 3];
+              return (
+              <div key={i} className={`min-w-[320px] md:min-w-[380px] rounded-2xl overflow-hidden group ${theme.borderHover} transition-all cursor-pointer flex-shrink-0`} style={glassStyle}>
+                <div className={`h-40 relative overflow-hidden bg-gradient-to-br ${theme.grad} flex items-center justify-center`}>
+                  <Sparkles size={48} className={theme.icon} />
+                  <div className={`absolute top-4 left-4 ${theme.badge} backdrop-blur px-3 py-1 rounded-full text-black font-bold text-xs`}>
+                    {resumeAnalysis.metadata?.keywordMatchPct != null
+                      ? `${resumeAnalysis.metadata.keywordMatchPct}% Match`
+                      : `${Math.max(70, 99 - i * 7)}% Match`}
+                  </div>
+                </div>
+                <div className="p-6">
+                  <div className="flex items-center gap-3 mb-4">
+                    <span className={`${theme.bg} border ${theme.text} px-3 py-1 rounded-md text-[10px] uppercase font-black tracking-widest ${theme.glow}`}>
+                      {skill} Match
+                    </span>
+                  </div>
+                  <h3 className={`text-2xl font-black mb-2 text-transparent bg-clip-text bg-gradient-to-r from-white to-white/70 ${theme.hover} transition-all duration-300`}>
+                    Opportunities in {skill}
+                  </h3>
+                  <p className="text-white/50 text-sm leading-relaxed line-clamp-2 group-hover:text-white/70 transition-colors">
+                    Explore high-paying roles and tailored resources that perfectly match your {skill} expertise.
+                  </p>
+                  
+                  <div className={`mt-6 flex items-center text-xs font-bold ${theme.text} ${theme.linkHover} transition-colors`}>
+                    Explore Matches <ArrowRight size={14} className="ml-1 group-hover:translate-x-1 transition-transform" />
+                  </div>
+                </div>
+              </div>
+            )})}
+            {/* Static card if fewer than 3 skills */}
+            {(resumeAnalysis.skills?.length || 0) < 3 && (
+              <div
+                onClick={() => navigate("/resume-analyzer")}
+                className="min-w-[320px] md:min-w-[380px] rounded-2xl overflow-hidden group hover:border-blue-400/50 transition-all cursor-pointer flex-shrink-0 flex items-center justify-center"
+                style={{ ...glassStyle, minHeight: "240px" }}
+              >
+                <div className="text-center p-8">
+                  <FileSearch size={32} className="text-white/20 mx-auto mb-3" />
+                  <p className="text-white/40 text-sm font-bold">Analyze your resume for more matches</p>
+                </div>
+              </div>
+            )}
+          </div>
+        ) : (
+          <button
+            onClick={() => navigate("/resume-analyzer")}
+            className="w-full flex items-center justify-between p-6 rounded-2xl border border-dashed border-blue-500/20 bg-blue-500/[0.03] hover:border-blue-500/40 transition-all group"
+          >
+            <div className="flex items-center gap-3">
+              <FileSearch size={24} className="text-blue-400" />
+              <div className="text-left">
+                <p className="text-white font-bold">No resume analyzed yet</p>
+                <p className="text-white/30 text-sm">Upload your resume to get personalized matches</p>
+              </div>
+            </div>
+            <ArrowRight size={18} className="text-blue-400 group-hover:translate-x-1 transition-transform" />
+          </button>
+        )}
+      </motion.section>
+
+      {/* ── Skill Gap Level Up ── */}
+      <motion.section
+        initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}
+        className="mb-16 py-12 px-8 rounded-3xl"
+        style={{ background: "rgba(25,27,35,0.8)", border: "1px solid rgba(66,71,84,0.3)" }}
+      >
+        <div className="max-w-4xl mx-auto">
+          <div className="flex items-center gap-4 mb-10">
+            <div className="p-3 rounded-2xl bg-emerald-500/10 text-emerald-400">
+              <Zap size={28} />
+            </div>
+            <div>
+              <h2 className="text-3xl font-black tracking-tight">Level Up Your Stack</h2>
+              <p className="text-white/40 text-sm font-medium">Bridging the gap between where you are and where the market is going.</p>
+            </div>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {skillGaps.map((gap, i) => (
+              <div key={i} className="group p-6 rounded-2xl hover:bg-white/5 transition-all cursor-pointer" style={glassStyle}>
+                <div className="flex justify-between items-start mb-6">
+                  <div className="h-12 w-12 bg-white/5 rounded-full flex items-center justify-center border border-white/10">
+                    <Zap size={20} className="text-emerald-400" />
+                  </div>
+                  <span className="bg-emerald-400/10 text-emerald-400 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-widest">{gap.salary}</span>
+                </div>
+                <h4 className="text-xl font-black text-white mb-2">{gap.title}</h4>
+                <p className="text-white/40 text-sm mb-6 leading-relaxed">{gap.desc}</p>
+                <div className="flex items-center gap-4">
+                  <div className="flex-1 h-1.5 bg-white/5 rounded-full overflow-hidden">
+                    <div className="h-full bg-emerald-400 rounded-full shadow-[0_0_10px_rgba(78,222,163,0.5)]" style={{ width: gap.progress }} />
+                  </div>
+                  <span className="text-xs font-black text-emerald-400">Level Up ⚡</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </motion.section>
+
+      {/* ── Roadmap Progress Card ── */}
+      <motion.section initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }} className="mb-6">
+        {resumeLoading ? (
+          <div className="h-24 rounded-2xl bg-white/[0.02] border border-white/[0.05] animate-pulse" />
+        ) : roadmapData ? (
+          <div className="rounded-2xl border border-amber-500/20 bg-[#0d0d16] overflow-hidden">
+            <div className="flex items-center justify-between px-5 py-3 border-b border-white/[0.05]">
+              <div className="flex items-center gap-2">
+                <Zap size={16} className="text-amber-400" />
+                <span className="text-xs font-bold text-white/40 uppercase tracking-widest">Active Roadmap</span>
+              </div>
+              <button onClick={() => navigate("/learning-roadmap")} className="text-xs font-bold text-amber-400 hover:text-amber-300 flex items-center gap-1 transition-colors">
+                Continue <ChevronRight size={14} />
+              </button>
+            </div>
+            <div className="p-5 flex flex-col md:flex-row gap-6 items-center">
+              <div className="flex items-center gap-4 flex-shrink-0">
+                {(() => {
+                  const r = 24, circ = 2 * Math.PI * r;
+                  return (
+                    <>
+                      <div className="relative w-16 h-16">
+                        <svg width="64" height="64" viewBox="0 0 56 56" className="-rotate-90">
+                          <circle cx="28" cy="28" r={r} fill="none" stroke="rgba(255,255,255,0.05)" strokeWidth="4" />
+                          <circle cx="28" cy="28" r={r} fill="none" stroke="#f59e0b" strokeWidth="4"
+                            strokeDasharray={`${(roadmapPct / 100) * circ} ${circ}`} strokeLinecap="round" />
+                        </svg>
+                        <span className="absolute inset-0 flex items-center justify-center text-sm font-black text-amber-400">{roadmapPct}%</span>
+                      </div>
+                      <div>
+                        <p className="text-white font-black text-base leading-none truncate max-w-[160px]">{localStorage.getItem("targetRole") || targetRole || "Career Path"}</p>
+                        <p className="text-white/30 text-xs mt-1">{roadmapDone}/{roadmapTotal} steps completed</p>
+                        {(roadmapData?.duration || localStorage.getItem("duration")) && <p className="text-white/20 text-xs">{roadmapData?.duration || localStorage.getItem("duration")}</p>}
+                      </div>
+                    </>
+                  );
+                })()}
+              </div>
+              <div className="hidden md:block w-px bg-white/[0.06] self-stretch" />
+              <div className="flex-1 min-w-0">
+                <p className="text-[10px] font-bold text-white/30 uppercase tracking-widest mb-3">Roadmap Steps</p>
+                <div className="space-y-2">
+                  {displayRoadmap.slice(0, 4).map((step, i) => {
+                    const title = typeof step === "string" ? step : step?.title || step?.month || `Step ${i + 1}`;
+                    const done = completedSteps.includes(title);
+                    return (
+                      <div key={i} className="flex items-center gap-3">
+                        <div className={`w-4 h-4 rounded-full flex-shrink-0 flex items-center justify-center ${
+                          done ? "bg-emerald-500/20 border border-emerald-500/40" : "bg-white/5 border border-white/10"
+                        }`}>
+                          {done && <CheckCircle size={10} className="text-emerald-400" />}
+                        </div>
+                        <span className={`text-sm truncate ${done ? "text-white/30 line-through" : "text-white/70"}`}>{title}</span>
+                      </div>
+                    );
+                  })}
+                  {displayRoadmap.length > 4 && (
+                    <p className="text-white/20 text-xs pl-7">+{displayRoadmap.length - 4} more steps</p>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+        ) : (
+          <button onClick={() => navigate("/learning-roadmap")}
+            className="w-full flex items-center justify-between p-5 rounded-2xl border border-dashed border-amber-500/20 bg-amber-500/[0.03] hover:border-amber-500/40 hover:bg-amber-500/[0.06] transition-all group">
+            <div className="flex items-center gap-3">
+              <Zap size={20} className="text-amber-400" />
+              <div className="text-left">
+                <p className="text-white font-bold text-sm">No roadmap generated yet</p>
+                <p className="text-white/30 text-xs">Generate a personalized career roadmap to track your progress</p>
+              </div>
+            </div>
+            <ArrowRight size={18} className="text-amber-400 group-hover:translate-x-1 transition-transform" />
+          </button>
+        )}
       </motion.section>
 
       {/* ── Resume Analysis Card ── */}
@@ -261,84 +484,6 @@ export default function FeedPage() {
         )}
       </motion.section>
 
-      {/* ── Roadmap Progress Card ── */}
-      <motion.section initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }} className="mb-6">
-        {resumeLoading ? (
-          <div className="h-24 rounded-2xl bg-white/[0.02] border border-white/[0.05] animate-pulse" />
-        ) : roadmapData ? (
-          <div className="rounded-2xl border border-amber-500/20 bg-[#0d0d16] overflow-hidden">
-            <div className="flex items-center justify-between px-5 py-3 border-b border-white/[0.05]">
-              <div className="flex items-center gap-2">
-                <Zap size={16} className="text-amber-400" />
-                <span className="text-xs font-bold text-white/40 uppercase tracking-widest">Active Roadmap</span>
-              </div>
-              <button onClick={() => navigate("/learning-roadmap")} className="text-xs font-bold text-amber-400 hover:text-amber-300 flex items-center gap-1 transition-colors">
-                Continue <ChevronRight size={14} />
-              </button>
-            </div>
-            <div className="p-5 flex flex-col md:flex-row gap-6 items-center">
-              <div className="flex items-center gap-4 flex-shrink-0">
-                {(() => {
-                  const r = 24, circ = 2 * Math.PI * r;
-                  return (
-                    <>
-                      <div className="relative w-16 h-16">
-                        <svg width="64" height="64" viewBox="0 0 56 56" className="-rotate-90">
-                          <circle cx="28" cy="28" r={r} fill="none" stroke="rgba(255,255,255,0.05)" strokeWidth="4" />
-                          <circle cx="28" cy="28" r={r} fill="none" stroke="#f59e0b" strokeWidth="4"
-                            strokeDasharray={`${(roadmapPct / 100) * circ} ${circ}`} strokeLinecap="round" />
-                        </svg>
-                        <span className="absolute inset-0 flex items-center justify-center text-sm font-black text-amber-400">{roadmapPct}%</span>
-                      </div>
-                      <div>
-                        <p className="text-white font-black text-base leading-none truncate max-w-[160px]">{roadmapData.targetRole || "Career Path"}</p>
-                        <p className="text-white/30 text-xs mt-1">{roadmapDone}/{roadmapTotal} steps completed</p>
-                        {roadmapData.duration && <p className="text-white/20 text-xs">{roadmapData.duration}</p>}
-                      </div>
-                    </>
-                  );
-                })()}
-              </div>
-              <div className="hidden md:block w-px bg-white/[0.06] self-stretch" />
-              <div className="flex-1 min-w-0">
-                <p className="text-[10px] font-bold text-white/30 uppercase tracking-widest mb-3">Roadmap Steps</p>
-                <div className="space-y-2">
-                  {(roadmapData.roadmap || []).slice(0, 4).map((step, i) => {
-                    const title = typeof step === "string" ? step : step?.title || step?.month || `Step ${i + 1}`;
-                    const done = roadmapData.completedSteps?.includes(title);
-                    return (
-                      <div key={i} className="flex items-center gap-3">
-                        <div className={`w-4 h-4 rounded-full flex-shrink-0 flex items-center justify-center ${
-                          done ? "bg-emerald-500/20 border border-emerald-500/40" : "bg-white/5 border border-white/10"
-                        }`}>
-                          {done && <CheckCircle size={10} className="text-emerald-400" />}
-                        </div>
-                        <span className={`text-sm truncate ${done ? "text-white/30 line-through" : "text-white/70"}`}>{title}</span>
-                      </div>
-                    );
-                  })}
-                  {(roadmapData.roadmap?.length || 0) > 4 && (
-                    <p className="text-white/20 text-xs pl-7">+{roadmapData.roadmap.length - 4} more steps</p>
-                  )}
-                </div>
-              </div>
-            </div>
-          </div>
-        ) : (
-          <button onClick={() => navigate("/learning-roadmap")}
-            className="w-full flex items-center justify-between p-5 rounded-2xl border border-dashed border-amber-500/20 bg-amber-500/[0.03] hover:border-amber-500/40 hover:bg-amber-500/[0.06] transition-all group">
-            <div className="flex items-center gap-3">
-              <Zap size={20} className="text-amber-400" />
-              <div className="text-left">
-                <p className="text-white font-bold text-sm">No roadmap generated yet</p>
-                <p className="text-white/30 text-xs">Generate a personalized career roadmap to track your progress</p>
-              </div>
-            </div>
-            <ArrowRight size={18} className="text-amber-400 group-hover:translate-x-1 transition-transform" />
-          </button>
-        )}
-      </motion.section>
-
       {/* ── Profile Strength Card ── */}
       <motion.section initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="mb-16">
         {resumeLoading ? (
@@ -385,118 +530,6 @@ export default function FeedPage() {
             </div>
           </div>
         )}
-      </motion.section>
-
-      {/* ── Resume-Driven Match Cards ── */}
-      <motion.section
-        initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }}
-        className="mb-16"
-      >
-        <div className="flex justify-between items-end mb-8">
-          <div>
-            <h2 className="text-3xl font-black tracking-tight mb-1">Based on your Resume</h2>
-            <p className="text-white/40 text-sm font-medium">
-              {resumeAnalysis ? "Optimized matches extracted from your latest profile upload." : "Upload a resume to get personalized matches."}
-            </p>
-          </div>
-          <button onClick={() => navigate("/resume-analyzer")} className="text-cyan-400 text-sm font-bold flex items-center gap-2 hover:underline">
-            {resumeAnalysis ? "Re-analyze" : "Analyze Resume"} <ArrowRight size={16} />
-          </button>
-        </div>
-
-        {resumeLoading ? (
-          <div className="flex gap-6 overflow-x-auto pb-4">
-            {[1, 2, 3].map(i => <div key={i} className="min-w-[320px] h-72 rounded-2xl bg-white/[0.03] border border-white/[0.06] animate-pulse flex-shrink-0" />)}
-          </div>
-        ) : resumeAnalysis ? (
-          <div className="flex gap-6 overflow-x-auto pb-4 -mx-4 px-4">
-            {(resumeAnalysis.skills || []).slice(0, 3).map((skill, i) => (
-              <div key={i} className="min-w-[320px] md:min-w-[380px] rounded-2xl overflow-hidden group hover:border-blue-400/50 transition-all cursor-pointer flex-shrink-0" style={glassStyle}>
-                <div className="h-40 relative overflow-hidden bg-gradient-to-br from-blue-900/40 to-indigo-900/40 flex items-center justify-center">
-                  <Sparkles size={48} className="text-blue-400/30" />
-                  <div className="absolute top-4 left-4 bg-blue-400/90 backdrop-blur px-3 py-1 rounded-full text-black font-bold text-xs">
-                    {resumeAnalysis.metadata?.keywordMatchPct != null
-                      ? `${resumeAnalysis.metadata.keywordMatchPct}% Match`
-                      : `${Math.max(70, 99 - i * 7)}% Match`}
-                  </div>
-                </div>
-                <div className="p-6">
-                  <div className="flex gap-2 mb-3 flex-wrap">
-                    <span className="bg-white/5 border border-white/10 px-2 py-0.5 rounded text-[10px] text-white/50 uppercase font-bold">{skill}</span>
-                  </div>
-                  <h3 className="text-xl font-black mb-2 text-white">Opportunities for {skill}</h3>
-                  <p className="text-white/40 text-sm line-clamp-2">Explore roles and resources that match your {skill} expertise from your resume.</p>
-                </div>
-              </div>
-            ))}
-            {/* Static card if fewer than 3 skills */}
-            {(resumeAnalysis.skills?.length || 0) < 3 && (
-              <div
-                onClick={() => navigate("/resume-analyzer")}
-                className="min-w-[320px] md:min-w-[380px] rounded-2xl overflow-hidden group hover:border-blue-400/50 transition-all cursor-pointer flex-shrink-0 flex items-center justify-center"
-                style={{ ...glassStyle, minHeight: "240px" }}
-              >
-                <div className="text-center p-8">
-                  <FileSearch size={32} className="text-white/20 mx-auto mb-3" />
-                  <p className="text-white/40 text-sm font-bold">Analyze your resume for more matches</p>
-                </div>
-              </div>
-            )}
-          </div>
-        ) : (
-          <button
-            onClick={() => navigate("/resume-analyzer")}
-            className="w-full flex items-center justify-between p-6 rounded-2xl border border-dashed border-blue-500/20 bg-blue-500/[0.03] hover:border-blue-500/40 transition-all group"
-          >
-            <div className="flex items-center gap-3">
-              <FileSearch size={24} className="text-blue-400" />
-              <div className="text-left">
-                <p className="text-white font-bold">No resume analyzed yet</p>
-                <p className="text-white/30 text-sm">Upload your resume to get personalized matches</p>
-              </div>
-            </div>
-            <ArrowRight size={18} className="text-blue-400 group-hover:translate-x-1 transition-transform" />
-          </button>
-        )}
-      </motion.section>
-
-      {/* ── Skill Gap Level Up ── */}
-      <motion.section
-        initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}
-        className="mb-16 py-12 px-8 rounded-3xl"
-        style={{ background: "rgba(25,27,35,0.8)", border: "1px solid rgba(66,71,84,0.3)" }}
-      >
-        <div className="max-w-4xl mx-auto">
-          <div className="flex items-center gap-4 mb-10">
-            <div className="p-3 rounded-2xl bg-emerald-500/10 text-emerald-400">
-              <Zap size={28} />
-            </div>
-            <div>
-              <h2 className="text-3xl font-black tracking-tight">Level Up Your Stack</h2>
-              <p className="text-white/40 text-sm font-medium">Bridging the gap between where you are and where the market is going.</p>
-            </div>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {skillGaps.map((gap, i) => (
-              <div key={i} className="group p-6 rounded-2xl hover:bg-white/5 transition-all cursor-pointer" style={glassStyle}>
-                <div className="flex justify-between items-start mb-6">
-                  <div className="h-12 w-12 bg-white/5 rounded-full flex items-center justify-center border border-white/10">
-                    <Zap size={20} className="text-emerald-400" />
-                  </div>
-                  <span className="bg-emerald-400/10 text-emerald-400 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-widest">{gap.salary}</span>
-                </div>
-                <h4 className="text-xl font-black text-white mb-2">{gap.title}</h4>
-                <p className="text-white/40 text-sm mb-6 leading-relaxed">{gap.desc}</p>
-                <div className="flex items-center gap-4">
-                  <div className="flex-1 h-1.5 bg-white/5 rounded-full overflow-hidden">
-                    <div className="h-full bg-emerald-400 rounded-full shadow-[0_0_10px_rgba(78,222,163,0.5)]" style={{ width: gap.progress }} />
-                  </div>
-                  <span className="text-xs font-black text-emerald-400">Level Up ⚡</span>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
       </motion.section>
 
       {/* ── Tabs + Feed Content ── */}

@@ -1,8 +1,7 @@
 import axios from "axios";
-const BASE_URL = (import.meta.env.VITE_API_URL || "http://localhost:8000/api/auth")
-  .replace(/\/api\/.*$/, "/api");
-const API_URL = `${BASE_URL}/roadmap`;
-const PERSISTENCE_API_URL = `${BASE_URL}/persistence`;
+import { BASE_API } from "../lib/api.js";
+const API_URL = `${BASE_API}/roadmap`;
+const PERSISTENCE_API_URL = `${BASE_API}/persistence`;
 
 export const generateRoadmap = async (data) => {
   try {

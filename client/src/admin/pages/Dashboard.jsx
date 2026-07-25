@@ -161,6 +161,7 @@ import AIInsights from "../components/AIInsights";
 import PolicyRecommender from "../components/PolicyRecommender";
 import UserGrowthChart from "../components/UserGrowthChart";
 import { getAdminStats } from "../../services/adminApi";
+import { BASE_API } from "../../lib/api.js";
 
 export default function Dashboard() {
   const [stats, setStats] = useState(null);
@@ -193,7 +194,8 @@ export default function Dashboard() {
     fetchStats();
 
     // WebSocket for real-time updates
-    const socket = io(import.meta.env.VITE_API_URL ? import.meta.env.VITE_API_URL.replace("/api/auth", "") : "http://localhost:8000");
+    const socketUrl = BASE_API.replace(/\/api$/, "");
+    const socket = io(socketUrl);
 
     socket.on("connect", () => {
       console.log("🔌 Connected to real-time updates");

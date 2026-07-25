@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { LoadScript, Autocomplete } from "@react-google-maps/api";
 import { Link } from "react-router-dom";
+import { BASE_API } from "../lib/api.js";
 export default function ProfileSetup() {
   const [index, setIndex] = useState(0);
   const [formData, setFormData] = useState({});
@@ -40,7 +41,7 @@ export default function ProfileSetup() {
         return;
       }
 
-    const API_BASE = import.meta.env.VITE_API_URL ? import.meta.env.VITE_API_URL.replace("/auth", "") : "http://localhost:8000/api";
+    const API_BASE = BASE_API;
     const res = await fetch(`${API_BASE}/profile/me`, {
       headers: {
         Authorization: `Bearer ${token}`,
@@ -82,7 +83,7 @@ const handleSubmit = async () => {
   try {
     const token = localStorage.getItem("token");
     console.log("TOKEN:", token);
-    const API_BASE = import.meta.env.VITE_API_URL ? import.meta.env.VITE_API_URL.replace("/auth", "") : "http://localhost:8000/api";
+    const API_BASE = BASE_API;
     const res = await fetch(`${API_BASE}/profile/save`, {
       method: "POST",
       headers: {
