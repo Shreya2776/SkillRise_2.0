@@ -9,8 +9,7 @@ import {
 } from "lucide-react";
 import BlogCard from "../ngo/components/BlogCard";
 import OpportunityCard from "../components/OpportunityCard";
-
-const BASE_API = (import.meta.env.VITE_API_URL || "http://localhost:8000/api/auth").replace(/\/api\/.*$/, "/api");
+import { BASE_API } from "../lib/api.js";
 
 const glassStyle = {
   background: "rgba(25, 27, 35, 0.6)",

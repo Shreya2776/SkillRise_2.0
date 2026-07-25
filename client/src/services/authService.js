@@ -1,7 +1,8 @@
 import axios from "axios";
+import { BASE_API } from "../lib/api.js";
 
 const API = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || "http://localhost:8000/api/auth",
+  baseURL: `${BASE_API}/auth`,
 });
 
 API.interceptors.request.use((config) => {
