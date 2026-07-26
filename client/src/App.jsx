@@ -40,7 +40,11 @@ import "./new-mock/index.css";
 
 // Admin Dashboard Imports
 import AdminLayout from "./admin/AdminLayout";
-import AdminDashboard from "./admin/pages/Dashboard";
+import OverviewPage from "./admin/pages/OverviewPage";
+import GrowthPage from "./admin/pages/GrowthPage";
+import HeatmapPage from "./admin/pages/HeatmapPage";
+import SkillsPage from "./admin/pages/SkillsPage";
+import InsightsPage from "./admin/pages/InsightsPage";
 import NgoRegister from "./admin/pages/NgoRegister";
 import NgoDashboard from "./ngo/pages/NgoDashboard";
 
@@ -136,7 +140,11 @@ function App() {
         {/* Admin Dashboard Routes */}
         <Route element={<ProtectedRoute allowedRoles={["admin"]} />}>
           <Route path="/admin" element={<AdminLayout />}>
-            <Route index element={<AdminDashboard />} />
+            <Route index element={<OverviewPage />} />
+            <Route path="growth" element={<GrowthPage />} />
+            <Route path="heatmap" element={<HeatmapPage />} />
+            <Route path="skills" element={<SkillsPage />} />
+            <Route path="insights" element={<InsightsPage />} />
             <Route path="ngo-register" element={<NgoRegister />} />
           </Route>
         </Route>

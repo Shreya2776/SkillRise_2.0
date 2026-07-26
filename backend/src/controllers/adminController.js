@@ -253,7 +253,7 @@ import { generateAIInsights, generatePolicyRecommendations } from "../services/a
 
 // ALL 36 Indian States and Union Territories
 const ALL_INDIAN_STATES = [
-  'Andex=5 <mark marker-index=9 reference-tracker>reference-tracker<mark mar<mark marker-index=11 reference-tracker>ker-index=10 reference-tracker>>hra Pradesh', 'Arunachal Pradesh', 'Assam', 'Bihar', 'Chhattisgarh',
+  'Andhra Pradesh', 'Arunachal Pradesh', 'Assam', 'Bihar', 'Chhattisgarh',
   'Goa', 'Gujarat', 'Haryana', 'Himachal Pradesh', 'Jharkhand', 'Karnataka',
   'Kerala', 'Madhya Pradesh', 'Maharashtra', 'Manipur', 'Meghalaya', 'Mizoram',
   'Nagaland', 'Odisha', 'Punjab', 'Rajasthan', 'Sikkim', 'Tamil Nadu',
