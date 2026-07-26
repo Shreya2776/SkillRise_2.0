@@ -88,6 +88,13 @@ export default function FeedPage() {
     } catch (e) {}
   };
 
+  const scrollToTabs = () => {
+    setActiveTab("opportunities");
+    setTimeout(() => {
+      document.getElementById("feed-tabs")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 50);
+  };
+
   const TABS = [
     { id: "personalized", label: "For You", icon: Sparkles },
     { id: "trending", label: "Trending", icon: TrendingUp },
@@ -142,7 +149,7 @@ export default function FeedPage() {
           content: '';
           position: absolute;
           inset: -1px;
-          background: linear-gradient(90deg, transparent, #5de6ff, #adc6ff, transparent);
+          background: linear-gradient(90deg, transparent, #8b5cf6, #6366f1, transparent);
           background-size: 200% 100%;
           animation: border-flow 4s linear infinite;
           z-index: 0;
@@ -160,33 +167,33 @@ export default function FeedPage() {
         {/* AI badge */}
         <div className="absolute top-0 right-0 p-6 z-10">
           <div className="flex items-center gap-2 bg-white/10 backdrop-blur-md px-4 py-1.5 rounded-full border border-white/20">
-            <Sparkles size={12} className="text-cyan-400" />
-            <span className="text-[10px] font-bold text-cyan-400 tracking-widest uppercase">AI Powered</span>
+            <Sparkles size={12} className="text-violet-400" />
+            <span className="text-[10px] font-bold text-violet-400 tracking-widest uppercase">AI Powered</span>
           </div>
         </div>
 
         <div className="max-w-3xl relative z-10">
-          <h1 className="text-4xl md:text-5xl font-black tracking-tight mb-4 text-white leading-tight">
+          <h1 className="text-4xl md:text-5xl font-black tracking-tight mb-4 leading-tight text-transparent bg-clip-text bg-gradient-to-r from-white to-white/70">
             Welcome back, {userName}.
           </h1>
           <p className="text-lg text-white/50 mb-8 leading-relaxed font-medium">
             {roadmapPct > 0
-              ? <>Your trajectory toward <span className="text-blue-300 font-bold">{targetRole}</span> is <span className="text-blue-300 font-bold">{roadmapPct}%</span> complete. Keep pushing forward.</>
-              : <>Curated content based on your <span className="text-blue-300 font-bold">skills & career goals</span>. Discover blogs, opportunities, and skill gaps tailored just for you.</>
+              ? <>Your trajectory toward <span className="text-violet-400 font-bold">{targetRole}</span> is <span className="text-violet-400 font-bold">{roadmapPct}%</span> complete. Keep pushing forward.</>
+              : <>Curated content based on your <span className="text-violet-400 font-bold">skills & career goals</span>. Discover blogs, opportunities, and skill gaps tailored just for you.</>
             }
           </p>
           <div className="flex flex-col md:flex-row gap-6 items-start">
-            <div className="p-6 rounded-2xl border border-blue-500/20 bg-white/[0.03] flex-1">
-              <span className="text-blue-300 font-bold block mb-2 text-xs uppercase tracking-widest">Pro Tip</span>
-              <p className="text-white/70 leading-snug italic text-sm">
+            <div className="p-6 rounded-2xl border border-violet-500/20 bg-violet-500/[0.05] flex-1">
+              <span className="text-violet-400 font-bold block mb-2 text-xs uppercase tracking-widest">Pro Tip</span>
+              <p className="text-white/60 leading-snug italic text-sm">
                 {resumeAnalysis
                   ? `Your ATS score is ${resumeAnalysis.score}/100${resumeAnalysis.metadata?.jobTitle ? ` for ${resumeAnalysis.metadata.jobTitle}` : ""}. ${resumeAnalysis.score < 75 ? "Improve your resume keywords to boost visibility." : "Great score! Keep your resume updated."}`
                   : "Upload your resume to get an ATS score and personalized job matches."}
               </p>
             </div>
             <button
-              onClick={() => setActiveTab("opportunities")}
-              className="bg-cyan-400 text-black px-8 py-4 rounded-xl font-bold flex items-center gap-3 hover:scale-105 transition-all self-center md:self-end shadow-lg shadow-cyan-400/20"
+              onClick={scrollToTabs}
+              className="bg-gradient-to-r from-violet-600 to-indigo-600 text-white px-8 py-4 rounded-xl font-bold flex items-center gap-3 hover:from-violet-500 hover:to-indigo-500 hover:scale-105 transition-all self-center md:self-end shadow-lg shadow-violet-500/25"
             >
               View Opportunities <ArrowRight size={18} />
             </button>
@@ -533,7 +540,7 @@ export default function FeedPage() {
       </motion.section>
 
       {/* ── Tabs + Feed Content ── */}
-      <div className="flex gap-2 p-1.5 bg-white/[0.02] border border-white/[0.06] rounded-2xl w-fit mb-8">
+      <div id="feed-tabs" className="flex gap-2 p-1.5 bg-white/[0.02] border border-white/[0.06] rounded-2xl w-fit mb-8">
         {TABS.map(({ id, label, icon: Icon }) => (
           <button
             key={id}

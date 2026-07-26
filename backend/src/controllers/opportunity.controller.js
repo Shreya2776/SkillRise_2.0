@@ -1,4 +1,52 @@
 import Opportunity from "../models/opportunity.model.js";
+import axios from "axios";
+
+const ADZUNA_APP_ID = process.env.ADZUNA_APP_ID;
+const ADZUNA_API_KEY = process.env.ADZUNA_API_KEY;
+const CACHE_TTL = (parseInt(process.env.JOBS_CACHE_TTL_SECONDS) || 3600) * 1000;
+
+let adzunaCache = { data: [], fetchedAt: 0 };
+
+async function fetchAdzunaJobs() {
+  if (Date.now() - adzunaCache.fetchedAt < CACHE_TTL) return adzunaCache.data;
+  try {
+    // Fetch multiple categories for diversity
+    const queries = ["software", "marketing", "healthcare", "finance", "sales"];
+    const requests = queries.map(q =>
+      axios.get(`https://api.adzuna.com/v1/api/jobs/in/search/1`, {
+        params: { app_id: ADZUNA_APP_ID, app_key: ADZUNA_API_KEY, results_per_page: 4, what: q },
+        headers: { "Content-Type": "application/json" }
+      }).catch(() => ({ data: { results: [] } }))
+    );
+    const responses = await Promise.all(requests);
+    const seen = new Set();
+    const jobs = responses.flatMap(res => res.data.results || [])
+      .filter(j => {
+        if (seen.has(j.id)) return false;
+        seen.add(j.id);
+        return true;
+      })
+      .map(j => ({
+        _id: `adzuna_${j.id}`,
+        title: j.title,
+        description: j.description,
+        type: "job",
+        location: j.location?.display_name || "India",
+        applyLink: j.redirect_url,
+        skills: [],
+        tags: ["Adzuna"],
+        source: "adzuna",
+        company: j.company?.display_name || "",
+        salary: j.salary_min ? `₹${Math.round(j.salary_min/1000)}k - ₹${Math.round(j.salary_max/1000)}k` : null,
+        createdAt: j.created,
+      }));
+    adzunaCache = { data: jobs, fetchedAt: Date.now() };
+    return jobs;
+  } catch (err) {
+    console.error("Adzuna fetch error:", err.message);
+    return adzunaCache.data;
+  }
+}
 
 // @desc    Create an opportunity (NGO only)
 // @route   POST /api/opportunities
@@ -34,16 +82,15 @@ export const createOpportunity = async (req, res) => {
   }
 };
 
-// @desc    Get all latest opportunities (public)
+// @desc    Get all latest opportunities (public) — DB + Adzuna
 // @route   GET /api/opportunities
 export const getOpportunities = async (req, res) => {
   try {
-    const opportunities = await Opportunity.find()
-      .populate("createdBy", "name email")
-      .sort("-createdAt")
-      .limit(50)
-      .lean();
-
+    const [dbOpps, adzunaJobs] = await Promise.all([
+      Opportunity.find().populate("createdBy", "name email").sort("-createdAt").limit(50).lean(),
+      fetchAdzunaJobs()
+    ]);
+    const opportunities = [...dbOpps, ...adzunaJobs];
     res.status(200).json({ success: true, opportunities });
   } catch (error) {
     console.error("GET OPPORTUNITIES ERROR:", error);

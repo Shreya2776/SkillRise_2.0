@@ -40,10 +40,10 @@ export default function OpportunityCard({ opportunity, onDelete, showDelete = fa
             <h3 className="text-xl font-bold text-white tracking-tight mb-2 group-hover:text-blue-400 transition-colors">
               {opportunity.title}
             </h3>
-            {opportunity.createdBy && (
+            {(opportunity.company || opportunity.createdBy) && (
                <div className="flex items-center gap-1.5 text-sm text-white/50 mb-3">
                  <Building2 size={14} className="text-white/30" />
-                 <span className="font-medium">{opportunity.createdBy.name}</span>
+                 <span className="font-medium">{opportunity.company || opportunity.createdBy?.name}</span>
                </div>
             )}
           </div>
@@ -82,11 +82,19 @@ export default function OpportunityCard({ opportunity, onDelete, showDelete = fa
               {opportunity.location}
             </div>
           )}
+          {opportunity.salary && (
+            <div className="flex items-center gap-1.5 text-emerald-400">
+              {opportunity.salary}
+            </div>
+          )}
           {opportunity.deadline && (
             <div className="flex items-center gap-1.5">
               <Calendar size={14} className="text-orange-400" />
               Due: {new Date(opportunity.deadline).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
             </div>
+          )}
+          {opportunity.source === "adzuna" && (
+            <span className="px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-400 border border-blue-500/20 text-[10px] font-bold uppercase tracking-widest">Adzuna</span>
           )}
         </div>
 

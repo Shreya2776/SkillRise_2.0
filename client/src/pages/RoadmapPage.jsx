@@ -297,13 +297,13 @@ export default function RoadmapPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0a0a0f] text-gray-200 p-6 md:p-10 font-sans selection:bg-blue-500/30">
+    <div className="min-h-screen bg-[#06060a] text-gray-200 p-6 md:p-10 font-sans selection:bg-violet-500/30">
       <div className="max-w-4xl mx-auto space-y-8">
         {/* Quick Generate Section */}
-        <div className="bg-gray-900 border border-blue-500/20 rounded-2xl p-6 md:p-8 shadow-xl shadow-blue-900/10 space-y-6 relative overflow-hidden group">
-          <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-blue-500 to-cyan-400 opacity-50 group-hover:opacity-100 transition-opacity"></div>
+        <div className="bg-[#12121a] border border-violet-500/20 rounded-2xl p-6 md:p-8 shadow-xl shadow-violet-900/10 space-y-6 relative overflow-hidden group">
+          <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-violet-500 to-indigo-400 opacity-50 group-hover:opacity-100 transition-opacity"></div>
           <h3 className="text-2xl font-bold text-white flex items-center gap-3">
-            <span className="text-blue-400 bg-blue-400/10 p-2 rounded-lg">⚡</span> 
+            <span className="text-violet-400 bg-violet-400/10 p-2 rounded-lg">⚡</span> 
             Initialize Roadmap
           </h3>
           
@@ -314,7 +314,7 @@ export default function RoadmapPage() {
               value={targetRole}
               onChange={(e) => setTargetRole(e.target.value)}
               placeholder="e.g., Frontend Developer (default: Software Developer)"
-              className="block w-full bg-gray-950 border border-gray-800 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all placeholder:text-gray-600"
+              className="block w-full bg-[#0a0a0f] border border-violet-500/20 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-violet-500 focus:ring-1 focus:ring-violet-500 transition-all placeholder:text-gray-600"
               disabled={loading}
             />
           </div>
@@ -326,7 +326,7 @@ export default function RoadmapPage() {
               value={duration}
               onChange={(e) => setDuration(e.target.value)}
               placeholder="e.g., 6 months (default: 6 months)"
-              className="block w-full bg-gray-950 border border-gray-800 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all placeholder:text-gray-600"
+              className="block w-full bg-[#0a0a0f] border border-violet-500/20 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-violet-500 focus:ring-1 focus:ring-violet-500 transition-all placeholder:text-gray-600"
               disabled={loading}
             />
           </div>
@@ -335,7 +335,7 @@ export default function RoadmapPage() {
             <button
               onClick={handleGenerate}
               disabled={loading}
-              className="flex-1 px-6 py-4 bg-blue-600 hover:bg-blue-500 text-white font-bold rounded-xl disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-lg shadow-blue-600/20 tracking-wide"
+              className="flex-1 px-6 py-4 bg-violet-600 hover:bg-violet-500 text-white font-bold rounded-xl disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-lg shadow-violet-600/20 tracking-wide"
             >
               {loading ? "⏳ COMPUTING..." : "GENERATE ROADMAP"}
             </button>
@@ -428,8 +428,8 @@ export default function RoadmapPage() {
       </div>
 
       {loading && (
-        <div className="max-w-4xl mx-auto mt-8 bg-blue-500/10 border border-blue-500/30 text-blue-400 px-6 py-4 rounded-2xl flex items-center gap-4 animate-pulse">
-          <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-blue-400"></div>
+        <div className="max-w-4xl mx-auto mt-8 bg-violet-500/10 border border-violet-500/30 text-violet-400 px-6 py-4 rounded-2xl flex items-center gap-4 animate-pulse">
+          <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-violet-400"></div>
           <span className="font-bold tracking-wide">AETHERIC INTELLIGENCE COMPUTING...</span>
         </div>
       )}
@@ -446,7 +446,7 @@ export default function RoadmapPage() {
 
       {roadmap && roadmap.length > 0 && (
         <div className="max-w-4xl mx-auto mt-12 space-y-8">
-          <div className="flex flex-wrap gap-4 items-center bg-gray-900 border border-gray-800 p-4 rounded-2xl shadow-lg">
+          <div className="flex flex-wrap gap-4 items-center bg-[#12121a] border border-violet-500/20 p-4 rounded-2xl shadow-lg">
             <button
               onClick={handleSaveRoadmap}
               disabled={saveStatus === "saving"}
@@ -459,7 +459,7 @@ export default function RoadmapPage() {
           </div>
           
           <div className="bg-gray-900/30 rounded-3xl p-4 md:p-8 border border-gray-800/50 shadow-2xl relative">
-            <div className="absolute inset-0 bg-gradient-to-b from-blue-500/5 to-transparent rounded-3xl pointer-events-none"></div>
+            <div className="absolute inset-0 bg-gradient-to-b from-violet-500/5 to-transparent rounded-3xl pointer-events-none"></div>
             <Roadmap data={roadmap} />
           </div>
         </div>
@@ -467,8 +467,8 @@ export default function RoadmapPage() {
       
       {!loading && !error && (!roadmap || roadmap.length === 0) && (
         <div className="flex flex-col items-center justify-center py-32 text-center">
-          <div className="w-24 h-24 bg-gray-900 border border-gray-800 rounded-full flex items-center justify-center mb-6 shadow-2xl shadow-blue-900/20 relative">
-            <div className="absolute inset-0 rounded-full border border-blue-500/20 animate-ping"></div>
+          <div className="w-24 h-24 bg-[#12121a] border border-violet-500/20 rounded-full flex items-center justify-center mb-6 shadow-2xl shadow-violet-900/20 relative">
+            <div className="absolute inset-0 rounded-full border border-violet-500/20 animate-ping"></div>
             <span className="text-4xl opacity-50">🗺️</span>
           </div>
           <h3 className="text-2xl font-bold text-gray-300 mb-3 tracking-tight">Awaiting Parameters</h3>
